@@ -68,84 +68,101 @@ export default function EmotionPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* ── Webcam panel ─────────────────────────────────────────────── */}
-        <div className="lg:col-span-3 space-y-4">
-          <div className="glass-card">
+        <div className="lg:col-span-3 space-y-6">
+          <div className="glass-card !p-0 overflow-hidden border-white/5 shadow-2xl relative group">
+            {/* Animated border gradient */}
+            <div className="absolute inset-0 bg-gradient-to-tr from-brand-500/20 via-accent-purple/20 to-accent-cyan/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+            
             {/* Webcam view */}
-            <div className="relative bg-surface-base rounded-xl overflow-hidden" style={{ aspectRatio: '4/3' }}>
+            <div className="relative bg-black rounded-b-none overflow-hidden" style={{ aspectRatio: '16/9' }}>
               <video
                 ref={videoRef}
                 autoPlay
                 playsInline
                 muted
-                className={`w-full h-full object-cover transition-opacity duration-300 ${isStreaming ? 'opacity-100' : 'opacity-0'}`}
+                className={`w-full h-full object-cover transition-all duration-700 ${isStreaming ? 'opacity-80 scale-100' : 'opacity-0 scale-110'}`}
               />
               <canvas ref={canvasRef} className="hidden" />
 
+              {/* Holographic scanning effect */}
+              {isStreaming && (
+                <div className="absolute inset-0 pointer-events-none">
+                  <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-20 background-size-[100%_2px,3px_100%]" />
+                  <div className="scan-line !bg-gradient-to-r !from-transparent !via-brand-400 !to-transparent !h-[1px] shadow-[0_0_15px_rgba(26,77,255,0.8)]" />
+                  
+                  {/* Digital interface elements */}
+                  <div className="absolute top-6 left-6 font-mono text-[10px] text-brand-400 space-y-1 opacity-60">
+                    <div>SCAN_MODE: ACTIVE</div>
+                    <div>LATENCY: 42MS</div>
+                    <div>FRAME_ID: {Math.floor(Math.random() * 100000)}</div>
+                  </div>
+
+                  {/* Corner brackets */}
+                  {['top-6 left-6 border-l border-t', 'top-6 right-6 border-r border-t',
+                    'bottom-6 left-6 border-l border-b', 'bottom-6 right-6 border-r border-b'].map((cls, i) => (
+                    <div key={i} className={`absolute w-8 h-8 ${cls} border-brand-500/40`} />
+                  ))}
+                </div>
+              )}
+
               {/* Overlay when not streaming */}
               {!isStreaming && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-surface-overlay flex items-center justify-center">
-                    <Camera size={28} className="text-white/30" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-surface-base/95">
+                  <div className="w-20 h-20 rounded-3xl bg-white/5 flex items-center justify-center animate-float border border-white/10">
+                    <Camera size={32} className="text-white/20" />
                   </div>
-                  <p className="text-white/40 font-body text-sm text-center max-w-xs">
-                    Start a session to activate your webcam and begin emotion detection
-                  </p>
+                  <div className="text-center">
+                    <h2 className="font-display font-bold text-white text-xl mb-2">Initialize Visual Interface</h2>
+                    <p className="text-white/30 font-body text-sm max-w-xs mx-auto">
+                      Permission required to access optical sensory input for real-time analysis
+                    </p>
+                  </div>
                 </div>
               )}
 
-              {/* Scanning animation when detecting */}
-              {isStreaming && (
-                <>
-                  <div className="scan-line" />
-                  {/* Corner brackets */}
-                  {['top-4 left-4 border-l-2 border-t-2', 'top-4 right-4 border-r-2 border-t-2',
-                    'bottom-4 left-4 border-l-2 border-b-2', 'bottom-4 right-4 border-r-2 border-b-2'].map((cls, i) => (
-                    <div key={i} className={`absolute w-6 h-6 ${cls} border-brand-500`} />
-                  ))}
-                </>
-              )}
-
-              {/* Live indicator */}
-              {sessionActive && (
-                <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm
-                                rounded-full px-3 py-1.5 text-xs font-mono text-accent-red">
-                  <span className="w-1.5 h-1.5 bg-accent-red rounded-full animate-pulse" />
-                  LIVE
-                </div>
-              )}
-
-              {/* Detecting indicator */}
-              {isDetecting && (
-                <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm
-                                rounded-full px-3 py-1.5 text-xs font-mono text-brand-400">
-                  <RefreshCw size={11} className="animate-spin" />
-                  Analyzing…
-                </div>
-              )}
+              {/* Status Tags */}
+              <div className="absolute top-6 right-6 flex flex-col gap-2 items-end">
+                {sessionActive && (
+                  <div className="flex items-center gap-2 bg-black/80 border border-accent-red/40
+                                  rounded-full px-4 py-1.5 text-[10px] font-display font-bold text-accent-red tracking-[0.1em]">
+                    <span className="w-2 h-2 bg-accent-red rounded-full animate-pulse shadow-[0_0_8px_rgba(255,61,87,0.8)]" />
+                    BETA_STREAM
+                  </div>
+                )}
+                {isDetecting && (
+                  <div className="flex items-center gap-2 bg-brand-500/20 border border-brand-500/40
+                                  rounded-full px-4 py-1.5 text-[10px] font-display font-bold text-brand-400 tracking-[0.1em]">
+                    <RefreshCw size={12} className="animate-spin" />
+                    ANALYZING_PATTERNS
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Controls */}
-            <div className="flex gap-3 mt-4">
+            <div className="p-6 bg-surface-overlay/60 flex flex-wrap gap-4">
               {!sessionActive ? (
-                <button onClick={handleStartSession} className="btn-primary flex-1 justify-center">
-                  <Play size={16} /> Start Detection Session
+                <button onClick={handleStartSession} className="btn-primary flex-1 justify-center !h-14">
+                  <Play size={20} fill="currentColor" />
+                  <span>Establish Neural Link</span>
                 </button>
               ) : (
                 <>
                   <button onClick={detect} disabled={isDetecting}
-                    className="btn-secondary flex-1 justify-center">
-                    <Zap size={16} /> Detect Now
+                    className="btn-secondary flex-1 justify-center !h-14 group">
+                    <Zap size={20} className="group-hover:fill-brand-400 transition-all" />
+                    <span>Trigger Analysis</span>
                   </button>
-                  <button onClick={handleStop} className="btn-secondary text-accent-red border-accent-red/30 hover:bg-accent-red/10">
-                    <Square size={16} /> Stop
+                  <button onClick={handleStop} className="btn-secondary !text-accent-red !border-accent-red/20 !bg-accent-red/5 hover:!bg-accent-red/10 !h-14 !px-6">
+                    <Square size={20} fill="currentColor" />
                   </button>
                 </>
               )}
             </div>
 
             {error && (
-              <div className="mt-3 flex items-center gap-2 p-3 bg-accent-red/10 border border-accent-red/20 rounded-xl text-accent-red text-sm">
-                <AlertTriangle size={15} />
+              <div className="mx-6 mb-6 flex items-center gap-3 p-4 bg-accent-red/10 border border-accent-red/20 rounded-2xl text-accent-red text-xs font-display font-bold uppercase tracking-wide animate-fade-in shadow-lg">
+                <AlertTriangle size={18} />
                 {error}
               </div>
             )}
@@ -153,25 +170,34 @@ export default function EmotionPage() {
 
           {/* Probability bars */}
           {probs.length > 0 && (
-            <div className="glass-card">
-              <h3 className="font-display font-semibold text-sm text-white/60 uppercase tracking-wider mb-4">
-                Emotion Probabilities
-              </h3>
-              <div className="space-y-3">
+            <div className="glass-card border-white/5 !p-8">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="font-display font-bold text-xs text-white/40 uppercase tracking-[0.2em]">
+                  Spectral Probability
+                </h3>
+                <div className="text-[10px] font-mono text-white/20">Confidence_Threshold: 0.15</div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                 {probs.map(([emotion, prob]) => {
                   const ec = getEmotionConfig(emotion)
                   const pct = Math.round((prob as number) * 100)
                   return (
-                    <div key={emotion} className="flex items-center gap-3">
-                      <span className="text-base w-6">{ec.emoji}</span>
-                      <span className="text-xs font-body text-white/60 w-20">{ec.label}</span>
-                      <div className="flex-1 h-2 bg-surface-base rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all duration-700"
-                          style={{ width: `${pct}%`, backgroundColor: ec.color, opacity: 0.8 }}
-                        />
+                    <div key={emotion} className="space-y-2 group">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xl group-hover:scale-125 transition-transform duration-300">{ec.emoji}</span>
+                          <span className="text-[11px] font-display font-bold text-white/60 group-hover:text-white transition-colors">{ec.label}</span>
+                        </div>
+                        <span className="text-[10px] font-mono text-white/40">{pct}%</span>
                       </div>
-                      <span className="text-xs font-mono text-white/40 w-9 text-right">{pct}%</span>
+                      <div className="h-1.5 bg-white/5 rounded-full overflow-hidden relative">
+                        <div
+                          className="h-full rounded-full transition-all duration-1000 cubic-bezier(0.16, 1, 0.3, 1)"
+                          style={{ width: `${pct}%`, backgroundColor: ec.color }}
+                        >
+                          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-shimmer" />
+                        </div>
+                      </div>
                     </div>
                   )
                 })}
@@ -181,74 +207,97 @@ export default function EmotionPage() {
         </div>
 
         {/* ── Right panel: result + log ────────────────────────────────── */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 space-y-6">
           {/* Current result */}
-          <div className={`glass-card transition-all duration-500 ${cfg ? 'border-opacity-50' : ''}`}
-            style={cfg ? { borderColor: `${cfg.color}30` } : {}}>
-            <h3 className="font-display font-semibold text-sm text-white/40 uppercase tracking-wider mb-4">
-              Current Detection
+          <div className="glass-card border-white/5 !p-8 shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <Zap size={40} className="text-white" />
+            </div>
+            
+            <h3 className="font-display font-bold text-xs text-white/40 uppercase tracking-[0.2em] mb-8">
+              Neural State Analysis
             </h3>
 
             {result && cfg ? (
-              <div className="space-y-4 animate-fade-in">
+              <div className="space-y-8 animate-fade-in">
                 {/* Big emotion display */}
-                <div className="text-center py-4">
-                  <div className="text-6xl mb-3">{cfg.emoji}</div>
-                  <EmotionBadge emotion={result.emotion} confidence={result.confidence} size="lg" />
-                  <p className="text-xs text-white/40 font-body mt-3">{cfg.description}</p>
-                  <p className="text-sm text-white/60 font-body mt-1 italic">"{cfg.tip}"</p>
+                <div className="text-center py-6 relative">
+                  <div className="text-8xl mb-8 animate-float drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                    {cfg.emoji}
+                  </div>
+                  <div className="inline-flex items-center gap-3 bg-white/5 rounded-2xl px-6 py-3 border border-white/20 shadow-xl">
+                    <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: cfg.color }} />
+                    <span className="font-display font-bold text-lg text-white tracking-tight uppercase">{cfg.label}</span>
+                  </div>
+                  <div className="mt-8 space-y-2">
+                    <p className="text-[11px] font-display font-bold text-white/30 uppercase tracking-widest">{cfg.description}</p>
+                    <p className="text-sm text-brand-400 font-body font-medium italic">"{cfg.tip}"</p>
+                  </div>
                 </div>
 
                 {/* Adaptation */}
                 {result.adaptation.action !== 'none' && result.adaptation.content && (
-                  <div className="bg-surface-base rounded-xl p-4 border border-surface-border/40">
-                    <div className="text-xs font-display font-semibold text-white/40 uppercase tracking-wider mb-2">
-                      Content Adaptation
+                  <div className="bg-gradient-to-br from-white/[0.03] to-transparent rounded-2xl p-6 border border-white/5 relative group/content">
+                    <div className="absolute -inset-0.5 bg-gradient-to-r from-brand-500/20 to-accent-purple/20 rounded-2xl blur opacity-0 group-hover/content:opacity-100 transition duration-500" />
+                    <div className="relative">
+                      <div className="text-[9px] font-display font-bold text-brand-400 uppercase tracking-[0.2em] mb-3 flex items-center gap-2">
+                        <span className="w-4 h-[1px] bg-brand-400" />
+                        AI_ADAPTATION_RECOMMENDED
+                      </div>
+                      <div className="font-display font-bold text-white text-base mb-2 group-hover/content:text-brand-400 transition-colors">
+                        {result.adaptation.content.title}
+                      </div>
+                      <div className="text-[11px] text-white/30 font-body leading-relaxed mb-4">
+                        {result.adaptation.content.description}
+                      </div>
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-brand-500/10 border border-brand-500/20 text-[9px] font-mon font-bold text-brand-400 uppercase tracking-widest">
+                        {ADAPTATION_LABELS[result.adaptation.action]}
+                      </div>
                     </div>
-                    <div className="font-display font-semibold text-white text-sm mb-1">
-                      {result.adaptation.content.title}
-                    </div>
-                    <div className="text-xs text-white/50 font-body mb-2">
-                      {result.adaptation.content.description}
-                    </div>
-                    <span className="text-xs font-mono bg-brand-500/10 text-brand-400 px-2 py-1 rounded">
-                      {ADAPTATION_LABELS[result.adaptation.action]}
-                    </span>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="text-center py-10">
-                <div className="text-5xl mb-3 opacity-20">🎭</div>
-                <p className="text-white/30 text-sm font-body">
-                  {sessionActive ? 'Waiting for next detection…' : 'Start a session to detect emotions'}
+              <div className="text-center py-20 bg-black/20 rounded-3xl border border-dashed border-white/5">
+                <div className="text-6xl mb-6 opacity-10">🎭</div>
+                <p className="text-white/20 font-display font-bold text-xs uppercase tracking-[0.2em]">
+                  {sessionActive ? 'Awaiting sensory input…' : 'Establish neural link to begin'}
                 </p>
               </div>
             )}
           </div>
 
           {/* Adaptation log */}
-          <div className="glass-card">
-            <h3 className="font-display font-semibold text-sm text-white/40 uppercase tracking-wider mb-3">
-              Adaptation Log
+          <div className="glass-card border-white/5 !p-8 shadow-xl">
+            <h3 className="font-display font-bold text-xs text-white/40 uppercase tracking-[0.2em] mb-6 flex items-center justify-between">
+              Synchronicity Log
+              <span className="text-[10px] font-mono text-white/10 uppercase font-normal">Buffer_Size: 20</span>
             </h3>
             {adaptationLog.length > 0 ? (
-              <div className="space-y-2 max-h-56 overflow-y-auto">
+              <div className="space-y-3 max-h-72 overflow-y-auto pr-2 custom-scrollbar">
                 {adaptationLog.map((entry, i) => {
                   const ec = getEmotionConfig(entry.emotion)
                   return (
-                    <div key={i} className="flex items-start gap-2 text-xs animate-fade-in">
-                      <span className="text-white/30 font-mono flex-shrink-0 mt-0.5">{entry.time}</span>
-                      <span style={{ color: ec.color }}>{ec.emoji}</span>
-                      <span className="text-white/60 font-body">{entry.msg}</span>
+                    <div key={i} className="flex items-start gap-4 p-3 rounded-xl hover:bg-white/[0.02] border border-transparent transition-all group animate-fade-in">
+                      <span className="text-[10px] font-mono text-white/10 flex-shrink-0 mt-1">{entry.time}</span>
+                      <div className="flex-1 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm">{ec.emoji}</span>
+                          <span className="text-[10px] font-display font-bold uppercase tracking-wider" style={{ color: ec.color }}>{ec.label}</span>
+                        </div>
+                        <p className="text-[11px] text-white/40 font-body leading-relaxed">{entry.msg}</p>
+                      </div>
                     </div>
                   )
                 })}
               </div>
             ) : (
-              <p className="text-white/25 text-xs font-body text-center py-4">
-                Adaptations will appear here as emotions change
-              </p>
+              <div className="text-center py-10 opacity-20">
+                <div className="w-8 h-[1px] bg-white mx-auto mb-4" />
+                <p className="text-[10px] font-display font-bold uppercase tracking-widest">
+                  Awaiting behavioral shifts
+                </p>
+              </div>
             )}
           </div>
         </div>

@@ -8,6 +8,7 @@ interface User {
   role: 'student' | 'admin'
   learningLevel: string
   totalSessions: number
+  totalLearningTime: number
 }
 
 interface AuthContextType {

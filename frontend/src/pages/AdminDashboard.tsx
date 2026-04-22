@@ -51,62 +51,76 @@ export default function AdminDashboard() {
   })) ?? []
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-10 animate-fade-in pb-10">
       {/* Header */}
-      <div className="flex items-start justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="section-title flex items-center gap-3">
-            <ShieldCheck size={28} className="text-accent-amber" />
-            Admin Dashboard
+      <div className="flex items-start justify-between flex-wrap gap-6 relative">
+        <div className="relative z-10">
+          <h1 className="font-display font-bold text-4xl text-white tracking-tight flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-accent-amber/10 flex items-center justify-center border border-accent-amber/20 shadow-[0_0_20px_rgba(255,184,0,0.1)]">
+              <ShieldCheck size={24} className="text-accent-amber" />
+            </div>
+            Neural Oversight
           </h1>
-          <p className="section-subtitle">Platform analytics and user management</p>
+          <p className="text-white/30 text-lg font-body mt-3">Platform-wide analytics and biological state management</p>
         </div>
-        <div className="flex gap-2 items-center">
-          <div className="flex glass rounded-xl p-1 gap-1">
+        <div className="flex gap-3 items-center relative z-10">
+          <div className="flex bg-white/5 border border-white/10 rounded-2xl p-1.5 gap-1 shadow-xl">
             {[7, 30, 90].map((d) => (
               <button key={d} onClick={() => setDays(d)}
-                className={`px-4 py-2 rounded-lg text-sm font-display font-semibold transition-all ${days === d ? 'bg-brand-500 text-white' : 'text-white/50 hover:text-white'}`}>
+                className={`px-5 py-2.5 rounded-xl text-xs font-display font-bold uppercase tracking-widest transition-all duration-300
+                  ${days === d ? 'bg-brand-500 text-white shadow-[0_4px_15px_rgba(26,77,255,0.4)]' : 'text-white/30 hover:text-white hover:bg-white/5'}`}>
                 {d}d
               </button>
             ))}
           </div>
-          <button onClick={load} className="btn-secondary">
-            <RefreshCw size={15} /> Refresh
+          <button onClick={load} className="btn-secondary !h-12 !px-5 group">
+            <RefreshCw size={16} className={`group-hover:rotate-180 transition-transform duration-500 ${loading ? 'animate-spin' : ''}`} />
+            <span>Sync</span>
           </button>
         </div>
       </div>
 
       {/* Overview stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { icon: Users, label: 'Total Students', value: analytics?.overview?.totalUsers ?? 0, sub: `+${analytics?.overview?.newUsers ?? 0} new`, color: 'text-brand-400' },
-          { icon: Activity, label: 'Total Sessions', value: analytics?.overview?.totalSessions ?? 0, sub: `${analytics?.overview?.activeSessions ?? 0} active now`, color: 'text-accent-green' },
-          { icon: TrendingUp, label: 'Emotions (Period)', value: analytics?.emotionDistribution?.reduce((s: number, d: any) => s + d.count, 0) ?? 0, sub: `last ${days} days`, color: 'text-accent-cyan' },
-          { icon: Eye, label: 'Live Activity', value: liveEmotions.length, sub: 'last 5 mins', color: 'text-accent-amber' },
-        ].map(({ icon: Icon, label, value, sub, color }) => (
-          <div key={label} className="stat-card">
-            <div className={`${color} mb-2`}><Icon size={20} /></div>
-            <div className="font-display font-bold text-2xl text-white">{value}</div>
-            <div className="text-xs text-white/50">{sub}</div>
-            <div className="text-xs text-white/30 mt-0.5">{label}</div>
+          { icon: Users, label: 'Core Students', value: analytics?.overview?.totalUsers ?? 0, sub: `+${analytics?.overview?.newUsers ?? 0} new nodes`, color: 'text-brand-400', glow: 'glow-blue' },
+          { icon: Activity, label: 'Neural Sessions', value: analytics?.overview?.totalSessions ?? 0, sub: `${analytics?.overview?.activeSessions ?? 0} concurrent`, color: 'text-accent-green', glow: 'glow-green' },
+          { icon: TrendingUp, label: 'Detections (Period)', value: analytics?.emotionDistribution?.reduce((s: number, d: any) => s + d.count, 0) ?? 0, sub: `last ${days} days`, color: 'text-accent-cyan', glow: 'glow-blue' },
+          { icon: Eye, label: 'Active Streams', value: liveEmotions.length, sub: 'last 5 mins', color: 'text-accent-amber', glow: 'glow-amber' },
+        ].map(({ icon: Icon, label, value, sub, color, glow }) => (
+          <div key={label} className={`stat-card group !p-7 ${glow} border-white/5`}>
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center bg-white/5 mb-6 group-hover:scale-110 transition-transform duration-500`}>
+              <Icon size={24} className={color} />
+            </div>
+            <div className="font-display font-bold text-3xl text-white tracking-tight mb-1">{value}</div>
+            <div className="text-[10px] font-display font-bold text-white/30 uppercase tracking-widest">{sub}</div>
+            <div className="text-[9px] font-mono text-white/10 mt-2 uppercase">{label}</div>
+            <div className={`absolute bottom-0 left-0 h-1 bg-gradient-to-r from-transparent via-current to-transparent opacity-20 w-full ${color}`} />
           </div>
         ))}
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Emotion distribution */}
-        <div className="glass-card">
-          <h3 className="section-title text-lg mb-1">Platform Emotion Distribution</h3>
-          <p className="section-subtitle mb-5">All users · {days} day period</p>
-          <ResponsiveContainer width="100%" height={220}>
+        <div className="glass-card border-white/5 !p-8 shadow-2xl">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h3 className="font-display font-bold text-lg text-white">Biological Distribution</h3>
+              <p className="text-[11px] font-display font-bold text-white/30 uppercase tracking-[0.2em] mt-1">Global neural baseline</p>
+            </div>
+          </div>
+          <ResponsiveContainer width="100%" height={240}>
             <BarChart data={emotionBarData} barSize={32}>
-              <XAxis dataKey="name" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 10 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: '#151b2e', border: '1px solid #1e2640', borderRadius: 12, fontSize: 12 }} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
-              <Bar dataKey="count" radius={[6,6,0,0]}>
+              <XAxis dataKey="name" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 10, fontWeight: 600, fontFamily: 'Syne' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: 'rgba(255,255,255,0.2)', fontSize: 9 }} axisLine={false} tickLine={false} />
+              <Tooltip 
+                contentStyle={{ background: 'rgba(17,24,39,0.95)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 16, fontSize: 11, fontWeight: 600, color: '#fff' }} 
+                cursor={{ fill: 'rgba(255,255,255,0.02)' }} 
+              />
+              <Bar dataKey="count" radius={[8,8,8,8]}>
                 {emotionBarData.map((entry: any, i: number) => (
-                  <Cell key={i} fill={entry.fill} fillOpacity={0.8} />
+                  <Cell key={i} fill={entry.fill} fillOpacity={0.6} className="hover:fill-opacity-100 transition-all duration-300" />
                 ))}
               </Bar>
             </BarChart>
@@ -114,112 +128,145 @@ export default function AdminDashboard() {
         </div>
 
         {/* Top subjects */}
-        <div className="glass-card">
-          <h3 className="section-title text-lg mb-4">Top Learning Subjects</h3>
-          <div className="space-y-3">
-            {(analytics?.topSubjects ?? []).slice(0, 6).map((s: any, i: number) => (
-              <div key={i} className="flex items-center gap-3">
-                <span className="text-xs font-mono text-white/30 w-4">{i + 1}</span>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-body text-white/80">{s._id}</span>
-                    <span className="text-xs font-mono text-white/40">{s.sessions} sessions</span>
+        <div className="glass-card border-white/5 !p-8 shadow-2xl">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h3 className="font-display font-bold text-lg text-white">Dominant Domains</h3>
+              <p className="text-[11px] font-display font-bold text-white/30 uppercase tracking-[0.2em] mt-1">High-engagement topic nodes</p>
+            </div>
+          </div>
+          <div className="space-y-6">
+            {(analytics?.topSubjects ?? []).slice(0, 5).map((s: any, i: number) => (
+              <div key={i} className="group">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-3">
+                    <span className="text-[10px] font-mono text-white/20">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="text-sm font-display font-bold text-white group-hover:text-brand-400 transition-colors uppercase tracking-wide">{s._id}</span>
                   </div>
-                  <div className="h-1.5 bg-surface-base rounded-full overflow-hidden">
-                    <div className="h-full bg-brand-500 rounded-full" style={{ width: `${Math.min((s.sessions / (analytics?.topSubjects?.[0]?.sessions || 1)) * 100, 100)}%` }} />
+                  <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">{s.sessions} SESSIONS</span>
+                </div>
+                <div className="h-1.5 bg-white/5 rounded-full overflow-hidden relative">
+                  <div 
+                    className="h-full bg-gradient-to-r from-brand-600 to-brand-400 rounded-full transition-all duration-1000 cubic-bezier(0.16, 1, 0.3, 1)" 
+                    style={{ width: `${Math.min((s.sessions / (analytics?.topSubjects?.[0]?.sessions || 1)) * 100, 100)}%` }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
                   </div>
                 </div>
               </div>
             ))}
             {(!analytics?.topSubjects || analytics.topSubjects.length === 0) && (
-              <p className="text-white/30 text-sm text-center py-8">No session data yet</p>
+              <div className="text-center py-12 border border-dashed border-white/5 rounded-3xl">
+                <p className="text-white/20 font-display font-bold text-xs uppercase tracking-widest">No archival data found</p>
+              </div>
             )}
           </div>
         </div>
       </div>
 
       {/* Live emotion feed */}
-      <div className="glass-card">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="section-title text-lg flex items-center gap-2">
-            <span className="w-2 h-2 bg-accent-red rounded-full animate-pulse" />
-            Live Emotion Feed
-          </h3>
-          <span className="text-xs text-white/40">{liveEmotions.length} recent detections</span>
+      <div className="glass-card border-white/5 !p-8 shadow-2xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-4 opacity-5">
+          <Activity size={40} className="text-white" />
         </div>
+        
+        <div className="flex items-center justify-between mb-8">
+          <h3 className="font-display font-bold text-xs text-white/40 uppercase tracking-[0.2em] flex items-center gap-3">
+            <span className="w-2 h-2 bg-accent-red rounded-full animate-pulse shadow-[0_0_10px_rgba(255,61,87,0.8)]" />
+            Neural Synchronization Stream
+          </h3>
+          <span className="text-[10px] font-mono text-white/20 uppercase tracking-widest">{liveEmotions.length} ACTIVE_NODES</span>
+        </div>
+
         {liveEmotions.length > 0 ? (
-          <div className="space-y-2 max-h-48 overflow-y-auto">
+          <div className="space-y-3 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
             {liveEmotions.map((log: any) => (
-              <div key={log._id} className="flex items-center gap-3 text-xs py-1.5 border-b border-surface-border/20 last:border-0">
-                <span className="font-mono text-white/30 w-32 flex-shrink-0">
+              <div key={log._id} className="flex items-center gap-6 p-3 rounded-xl hover:bg-white/[0.02] border border-transparent hover:border-white/5 transition-all group">
+                <span className="font-mono text-[10px] text-white/10 w-24 flex-shrink-0 group-hover:text-white/30 transition-colors">
                   {format(new Date(log.createdAt), 'HH:mm:ss')}
                 </span>
-                <span className="text-white/60 flex-1">{log.userId?.name ?? 'Unknown User'}</span>
+                <span className="text-[13px] font-display font-bold text-white/60 flex-1 truncate group-hover:text-white transition-colors">{log.userId?.name ?? 'Anonymous_Node'}</span>
                 <EmotionBadge emotion={log.emotion} confidence={log.confidence} size="sm" />
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-white/30 text-sm text-center py-6">No recent activity</p>
+          <div className="py-12 bg-black/20 rounded-3xl border border-dashed border-white/5 text-center">
+             <p className="text-white/10 font-display font-bold text-[10px] uppercase tracking-[0.3em]">Awaiting biometric synchronization…</p>
+          </div>
         )}
       </div>
 
       {/* User management */}
-      <div className="glass-card">
-        <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
-          <h3 className="section-title text-lg">User Management</h3>
-          <input type="text" className="input-field max-w-xs py-2 text-sm"
-            placeholder="Search users…" value={search}
-            onChange={(e) => setSearch(e.target.value)} />
+      <div className="glass-card border-white/5 !p-8 shadow-2xl">
+        <div className="flex items-center justify-between mb-10 flex-wrap gap-6">
+          <div>
+            <h3 className="font-display font-bold text-lg text-white">Identity Registry</h3>
+            <p className="text-[11px] font-display font-bold text-white/30 uppercase tracking-[0.2em] mt-1">User management and protocol override</p>
+          </div>
+          <div className="relative group/search">
+            <input type="text" className="input-field !py-2.5 !px-5 !pl-11 min-w-[300px]"
+              placeholder="Filter by name/email…" value={search}
+              onChange={(e) => setSearch(e.target.value)} />
+            <Users size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within/search:text-brand-400 transition-colors" />
+          </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto custom-scrollbar">
+          <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-surface-border/40">
-                {['User', 'Role', 'Level', 'Sessions', 'Status', 'Actions'].map((h) => (
-                  <th key={h} className="label text-left pb-3 pr-6 first:pl-0">{h}</th>
+              <tr className="border-b border-white/5">
+                {['Node Identifier', 'Protocol', 'Baseline', 'Archive', 'Connectivity', 'Override'].map((h) => (
+                  <th key={h} className="text-[10px] font-display font-bold text-white/20 uppercase tracking-[0.2em] pb-6 pr-6 first:pl-2">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-border/20">
+            <tbody className="divide-y divide-white/[0.03]">
               {filteredUsers.map((user) => (
-                <tr key={user._id} className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-3 pr-6">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-500/40 to-accent-purple/40
-                                      flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+                <tr key={user._id} className="hover:bg-white/[0.02] transition-colors group/row">
+                  <td className="py-5 pr-6 first:pl-2">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500/10 to-accent-purple/10
+                                      flex items-center justify-center border border-white/10 text-brand-400 flex-shrink-0 group-hover/row:scale-110 transition-transform">
                         {user.name?.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <div className="font-body font-medium text-white text-sm">{user.name}</div>
-                        <div className="text-xs text-white/40">{user.email}</div>
+                        <div className="font-display font-bold text-white text-sm tracking-wide group-hover/row:text-brand-400 transition-colors">{user.name}</div>
+                        <div className="text-[10px] font-mono text-white/20 mt-0.5">{user.email}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 pr-6">
-                    <span className={`text-xs px-2 py-1 rounded-full font-display font-semibold
-                      ${user.role === 'admin' ? 'bg-accent-amber/10 text-accent-amber' : 'bg-brand-500/10 text-brand-400'}`}>
+                  <td className="py-5 pr-6">
+                    <span className={`text-[9px] px-3 py-1 rounded-lg font-display font-bold uppercase tracking-widest border
+                      ${user.role === 'admin' ? 'bg-accent-amber/5 text-accent-amber border-accent-amber/20' : 'bg-brand-500/5 text-brand-400 border-brand-500/20'}`}>
                       {user.role}
                     </span>
                   </td>
-                  <td className="py-3 pr-6 text-xs text-white/50 capitalize">{user.learningLevel}</td>
-                  <td className="py-3 pr-6 font-mono text-xs text-white/50">{user.totalSessions}</td>
-                  <td className="py-3 pr-6">
-                    <span className={`text-xs font-mono ${user.isActive ? 'text-accent-green' : 'text-accent-red'}`}>
-                      {user.isActive ? 'Active' : 'Inactive'}
-                    </span>
+                  <td className="py-5 pr-6 text-[11px] font-display font-bold text-white/40 uppercase tracking-widest">{user.learningLevel}</td>
+                  <td className="py-5 pr-6 font-mono text-xs text-white/20">{user.totalSessions}</td>
+                  <td className="py-5 pr-6">
+                    <div className="flex items-center gap-2">
+                      <span className={`w-1.5 h-1.5 rounded-full ${user.isActive ? 'bg-accent-green shadow-[0_0_8px_rgba(0,255,136,0.6)]' : 'bg-white/10'}`} />
+                      <span className={`text-[10px] font-display font-bold uppercase tracking-widest ${user.isActive ? 'text-accent-green' : 'text-white/20'}`}>
+                        {user.isActive ? 'Synchronized' : 'Offline'}
+                      </span>
+                    </div>
                   </td>
-                  <td className="py-3">
+                  <td className="py-5">
                     <button onClick={() => handleToggleUser(user._id)}
-                      className="text-white/30 hover:text-white transition-colors p-1 rounded"
-                      title={user.isActive ? 'Deactivate' : 'Activate'}>
-                      {user.isActive ? <EyeOff size={14} /> : <Eye size={14} />}
+                      className={`p-2 rounded-xl border transition-all duration-300
+                        ${user.isActive 
+                          ? 'bg-accent-red/5 border-accent-red/10 text-accent-red/40 hover:text-accent-red hover:bg-accent-red/10 hover:border-accent-red/30' 
+                          : 'bg-accent-green/5 border-accent-green/10 text-accent-green/40 hover:text-accent-green hover:bg-accent-green/10 hover:border-accent-green/30'}`}
+                      title={user.isActive ? 'Restrict Access' : 'Grant Access'}>
+                      {user.isActive ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </td>
                 </tr>
               ))}
               {filteredUsers.length === 0 && (
-                <tr><td colSpan={6} className="py-10 text-center text-white/30 text-sm">No users found</td></tr>
+                <tr><td colSpan={6} className="py-20 text-center bg-black/20 rounded-b-3xl">
+                  <p className="text-white/10 font-display font-bold text-xs uppercase tracking-widest">No matching identities in registry</p>
+                </td></tr>
               )}
             </tbody>
           </table>

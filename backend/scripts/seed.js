@@ -4,15 +4,16 @@
  * Run: node scripts/seed.js
  */
 
-require('dotenv').config({ path: '../.env' });
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
-// We need to require models relative to this script location
-process.chdir(__dirname + '/..');
-const User = require('./models/User');
-const EmotionLog = require('./models/EmotionLog');
-const LearningSession = require('./models/LearningSession');
+// Ensure we are in the backend root for model loading and other relative paths
+process.chdir(path.join(__dirname, '..'));
+const User = require('../models/User');
+const EmotionLog = require('../models/EmotionLog');
+const LearningSession = require('../models/LearningSession');
 
 const EMOTIONS = ['happy', 'focused', 'confused', 'bored', 'neutral', 'sad'];
 const SUBJECTS = ['Mathematics', 'Physics', 'Programming', 'History', 'Chemistry'];
